@@ -244,7 +244,14 @@
                                         <input type="text" name="PHONE" id="mce-PHONE" placeholder="電話號碼">
                                     </div> -->
 
-                                    <div hidden=""><input type="hidden" name="tags" value="689"></div>
+                                    <!-- honeypot：真人看不到，bot 一填就會被伺服器丟掉 -->
+                                    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+                                        <label for="mce-COMPANY">請勿填寫此欄位</label>
+                                        <input type="text" name="company" id="mce-COMPANY" tabindex="-1" autocomplete="off">
+                                    </div>
+
+                                    <!-- Turnstile 驗證，site key 由 js/subscribe.js 帶入 -->
+                                    <div class="cf-turnstile"></div>
 
                                     <div class="clear foot">
                                         <button type="submit" id="mc-embedded-subscribe" class="button">訂閱最新資訊</button>
@@ -282,42 +289,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <script src="js/main.js"></script>
-    <script>
-        document.getElementById("mc-embedded-subscribe-form").addEventListener("submit", function(e) {
-            e.preventDefault();
-
-            const email = document.getElementById("mce-EMAIL").value;
-            const lname = document.getElementById("mce-LNAME").value;
-            const phone = '';//document.getElementById("mce-PHONE").value;
-            const status = document.getElementById("mc-status");
-
-            if(email==""){
-                alert("Email必填");
-                return
-            }
-
-            const url = "https://gmail.us22.list-manage.com/subscribe/post-json?u=d2dafc0aa1da36bc830a8dcc2&id=2633d14e4a&c=?";
-
-            status.textContent = "送出中...";
-            status.style.color = "#555";
-
-            // 利用 JSONP 呼叫 Mailchimp
-            const script = document.createElement("script");
-            script.src = `${url}&EMAIL=${encodeURIComponent(email)}&LNAME=${encodeURIComponent(lname)}&PHONE=${encodeURIComponent(phone)}&tags=${encodeURIComponent("115")}&c=mcCallback`;
-            
-            window.mcCallback = function(data) {
-                if (data.result === "success") {
-                    status.textContent = "✅ 感謝訂閱！";
-                    status.style.color = "green";
-                } else {
-                    status.textContent = "❌ 發送失敗：" + (data.msg || "請稍後再試");
-                    status.style.color = "red";
-                }
-                script.remove();
-            };
-            
-            document.body.appendChild(script);
-        });
-    </script>
+    <script src="js/subscribe.js"></script>
+    <!-- subscribe.js 必須排在前面，onTurnstileLoad 才來得及註冊 -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>

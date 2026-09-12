@@ -1,0 +1,41 @@
+name = "18light-subscribe"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# 部署在 injwang 個人帳號底下。18light.cc 的 zone 在業主帳號（C22222200）裡，
+# 跨帳號無法綁自訂路徑，所以對外走 workers.dev 子網域。
+account_id = "c7a69edbf9c7edf7a09d5c807e0c535e"
+workers_dev = true
+# 不需要每個版本的預覽網址，關掉減少對外暴露的入口
+preview_urls = false
+
+# 日後若 Worker 搬到業主帳號、或 zone 轉進本帳號，可改用自訂路徑
+# （記得同步修改 js/subscribe.js 的 ENDPOINT）：
+# routes = [
+#   { pattern = "18light.cc/api/subscribe", zone_name = "18light.cc" }
+# ]
+
+[vars]
+# Mailchimp API key 結尾的那段（例如 xxxxxxxx-us22 → us22）
+MAILCHIMP_SERVER_PREFIX = "us22"
+# Audience ID：Mailchimp → ⋯ → Audience settings → Audience ID
+# 沿用原本的 audience（與業主討論後決定不刪除）。
+# 注意舊的 subscribe/post-json 網址仍然有效，機器人可能繼續直打，
+# 請在 Mailchimp 後台開啟 double opt-in 來壓制那條路徑。
+MAILCHIMP_LIST_ID = "2633d14e4a"
+# 標籤用「名稱」，不是舊前端那串數字 id（115 對應的名稱就是 WebSite）。
+# 多個用逗號分隔。新 audience 裡還沒有這個標籤沒關係，第一筆訂閱進來時會自動建立。
+MAILCHIMP_TAGS = "WebSite"
+# pending = 寄確認信（double opt-in）；subscribed = 直接加入名單。
+# 這個設定只影響經過本 Worker 的訂閱，跟後台的 opt-in 設定互不相干。
+# 目前用 subscribed：因為這條路徑前面已經有 Turnstile 擋著。
+SUBSCRIBE_STATUS = "subscribed"
+# 允許呼叫這支 API 的來源
+ALLOWED_ORIGINS = "https://18light.cc,https://www.18light.cc,https://18light.aoshen.com.tw"
+
+# 速率限制用。不想開就把這段整個註解掉，Worker 會自動略過速率限制。
+# 先跑 npx wrangler kv namespace create RATE_LIMIT 拿到 id 再填進來。
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "PUT_KV_NAMESPACE_ID_HERE"
+
