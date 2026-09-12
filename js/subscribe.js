@@ -21,28 +21,33 @@
   var sending = false;
   var widgetId = null;
 
+  // 成功訊息要對應 Worker 的 SUBSCRIBE_STATUS：
+  // subscribed = 直接加入名單（目前設定，不寄確認信）
+  // pending    = 寄確認信，這時要改成提示使用者去收信
   var T = isEn
     ? {
         sending: "sending...",
-        subscribed: "✅ Thanks! Please check your inbox to confirm.",
+        subscribed: "✅ Thanks for subscribing!",
         already: "✅ You are already on our list.",
         emailRequired: "Email is required",
         invalidEmail: "❌ Please enter a valid email address",
         tooFast: "❌ Please take a moment and try again",
         captcha: "❌ Verification failed, please try again",
         rateLimited: "❌ Too many attempts, please try again later",
+        upstream: "❌ Service temporarily unavailable, please try again later",
         rejected: "❌ This address was rejected, please use another one",
         failed: "❌ Something went wrong, please try again later"
       }
     : {
         sending: "送出中...",
-        subscribed: "✅ 感謝訂閱！請至信箱點擊確認信完成訂閱。",
+        subscribed: "✅ 感謝訂閱！",
         already: "✅ 這個信箱已經訂閱過了。",
         emailRequired: "Email必填",
         invalidEmail: "❌ 請輸入正確的 Email 格式",
         tooFast: "❌ 請稍候片刻再送出",
         captcha: "❌ 驗證未通過，請再試一次",
         rateLimited: "❌ 嘗試次數過多，請稍後再試",
+        upstream: "❌ 訂閱服務暫時無法使用，請稍後再試",
         rejected: "❌ 這個信箱無法訂閱，請換一個試試",
         failed: "❌ 發送失敗：請稍後再試"
       };
@@ -144,8 +149,12 @@
           captcha_required: T.captcha,
           captcha_failed: T.captcha,
           rate_limited: T.rateLimited,
-          rejected_by_mailchimp: T.rejected
+          rejected_by_mailchimp: T.rejected,
+          upstream_error: T.upstream,
+          forbidden_origin: T.upstream
         };
+        // 把實際代碼留在 console，方便日後排查（使用者看到的仍是友善訊息）
+        if (window.console) console.warn("subscribe failed:", data.code);
         setStatus(messages[data.code] || T.failed, "red");
       })
       .catch(function () {
