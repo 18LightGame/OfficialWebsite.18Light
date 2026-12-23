@@ -74,7 +74,7 @@ curl -X POST https://18light.cc/api/subscribe \
 | code | 意義 |
 | --- | --- |
 | `subscribed` | 成功，已寄出確認信 |
-| `already_subscribed` | 這個信箱已在名單中 |
+| `already_subscribed` | 這個信箱已在名單中，已補上 `MAILCHIMP_TAGS` 的標籤（`WebSite`），不改訂閱狀態；補失敗只記 log，仍回這個碼 |
 | `invalid_email` | Email 格式錯誤 |
 | `too_fast` | 停留時間過短 |
 | `captcha_required` / `captcha_failed` | Turnstile 未通過 |
